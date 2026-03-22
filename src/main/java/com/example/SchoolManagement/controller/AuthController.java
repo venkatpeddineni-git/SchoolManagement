@@ -2,7 +2,9 @@ package com.example.SchoolManagement.controller;
 
 import com.example.SchoolManagement.dto.LoginRequest;
 import com.example.SchoolManagement.dto.LoginResponse;
+import com.example.SchoolManagement.dto.RegisterRequest;
 import com.example.SchoolManagement.service.AuthService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -24,5 +26,10 @@ public class AuthController {
         LoginResponse response = authService.login(request);
         return ResponseEntity.ok(response);
     }
-}
 
+    @PostMapping("/register")
+    public ResponseEntity<LoginResponse> register(@RequestBody RegisterRequest request) {
+        LoginResponse response = authService.register(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+}

@@ -20,6 +20,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
+    /* ── Card ─────────────────────────────────────────────── */
     .card {
       background: #ffffff;
       border-radius: 16px;
@@ -27,6 +28,7 @@
       width: 100%;
       max-width: 420px;
       box-shadow: 0 8px 40px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
     }
 
     .card-header {
@@ -58,8 +60,9 @@
       margin-left: 2px;
     }
 
+    /* ── Form elements ────────────────────────────────────── */
     .form-group {
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     label {
@@ -76,7 +79,8 @@
 
     input[type="email"],
     input[type="password"],
-    input[type="text"] {
+    input[type="text"],
+    select {
       width: 100%;
       padding: 11px 40px 11px 14px;
       border: 1px solid #d0d0d0;
@@ -86,13 +90,20 @@
       background: #fafafa;
       outline: none;
       transition: border-color 0.2s, box-shadow 0.2s;
+      appearance: none;
     }
 
-    input::placeholder {
-      color: #aaa;
+    select {
+      padding-right: 14px;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23aaa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
     }
 
-    input:focus {
+    input::placeholder { color: #aaa; }
+
+    input:focus, select:focus {
       border-color: #1a3aaf;
       box-shadow: 0 0 0 3px rgba(26, 58, 175, 0.12);
       background: #fff;
@@ -109,11 +120,15 @@
       align-items: center;
     }
 
-    .input-icon svg {
-      width: 18px;
-      height: 18px;
+    .input-icon svg { width: 18px; height: 18px; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
     }
 
+    /* ── Forgot password ───────────────────────────────────── */
     .forgot-row {
       display: flex;
       justify-content: flex-end;
@@ -128,11 +143,10 @@
       font-weight: 500;
     }
 
-    .forgot-link:hover {
-      text-decoration: underline;
-    }
+    .forgot-link:hover { text-decoration: underline; }
 
-    .btn-signin {
+    /* ── Buttons ────────────────────────────────────────────── */
+    .btn-primary {
       width: 100%;
       padding: 13px;
       background-color: #c0392b;
@@ -147,18 +161,9 @@
       position: relative;
     }
 
-    .btn-signin:hover {
-      background-color: #a93226;
-    }
-
-    .btn-signin:active {
-      transform: scale(0.99);
-    }
-
-    .btn-signin:disabled {
-      opacity: 0.7;
-      cursor: not-allowed;
-    }
+    .btn-primary:hover  { background-color: #a93226; }
+    .btn-primary:active { transform: scale(0.99); }
+    .btn-primary:disabled { opacity: 0.7; cursor: not-allowed; }
 
     .btn-spinner {
       display: none;
@@ -171,26 +176,24 @@
       margin: 0 auto;
     }
 
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-    .register-row {
+    /* ── Footer rows ────────────────────────────────────────── */
+    .footer-row {
       text-align: center;
       font-size: 13px;
       color: #555;
       margin-top: 18px;
     }
 
-    .register-row a {
+    .footer-row a {
       color: #c0392b;
       font-weight: 600;
       text-decoration: none;
+      cursor: pointer;
     }
 
-    .register-row a:hover {
-      text-decoration: underline;
-    }
+    .footer-row a:hover { text-decoration: underline; }
 
     .domain-note {
       text-align: center;
@@ -199,7 +202,7 @@
       margin-top: 14px;
     }
 
-    /* Alert banner */
+    /* ── Alert banner ───────────────────────────────────────── */
     .alert {
       display: none;
       border-radius: 8px;
@@ -209,16 +212,16 @@
       font-weight: 500;
     }
 
-    .alert-error {
-      background: #fdecea;
-      color: #c0392b;
-      border: 1px solid #f5c6c2;
+    .alert-error   { background: #fdecea; color: #c0392b; border: 1px solid #f5c6c2; }
+    .alert-success { background: #e8f5e9; color: #2e7d32; border: 1px solid #c8e6c9; }
+
+    /* ── Panel slide animation ──────────────────────────────── */
+    .panel {
+      transition: opacity 0.25s ease, transform 0.25s ease;
     }
 
-    .alert-success {
-      background: #e8f5e9;
-      color: #2e7d32;
-      border: 1px solid #c8e6c9;
+    .panel.hidden {
+      display: none;
     }
   </style>
 </head>
@@ -228,171 +231,333 @@
       <div class="dot"></div>
       <span class="card-title">MICDS Assessment</span>
     </div>
-    <p class="card-subtitle">Sign in to access your assessment portal</p>
 
-    <div id="alertBox" class="alert"></div>
+    <!-- ══ LOGIN PANEL ══════════════════════════════════════════ -->
+    <div id="loginPanel" class="panel">
+      <p class="card-subtitle">Sign in to access your assessment portal</p>
+      <div id="loginAlert" class="alert"></div>
 
-    <form id="loginForm" novalidate>
-      <div class="form-group">
-        <label for="email">Email Address</label>
-        <div class="input-wrapper">
-          <input
-            type="email"
-            id="email"
-            name="email"
-            placeholder="your.name@micds.org"
-            autocomplete="email"
-            required
-          />
-          <span class="input-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="4" width="20" height="16" rx="2"/>
-              <path d="M2 7l10 7 10-7"/>
-            </svg>
-          </span>
+      <form id="loginForm" novalidate>
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <div class="input-wrapper">
+            <input type="email" id="email" name="email"
+              placeholder="your.name@micds.org" autocomplete="email" required />
+            <span class="input-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 7 10-7"/>
+              </svg>
+            </span>
+          </div>
         </div>
-      </div>
 
-      <div class="form-group">
-        <label for="password">Password</label>
-        <div class="input-wrapper">
-          <input
-            type="password"
-            id="password"
-            name="password"
-            placeholder="Enter your password"
-            autocomplete="current-password"
-            required
-          />
-          <span class="input-icon" id="togglePassword" title="Show/hide password">
-            <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-              <circle cx="12" cy="12" r="3"/>
-            </svg>
-          </span>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="input-wrapper">
+            <input type="password" id="password" name="password"
+              placeholder="Enter your password" autocomplete="current-password" required />
+            <span class="input-icon" id="togglePassword" title="Show/hide password">
+              <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </span>
+          </div>
         </div>
+
+        <div class="forgot-row">
+          <a href="#" class="forgot-link">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="btn-primary" id="signInBtn">
+          <span id="signInText">Sign In</span>
+          <div class="btn-spinner" id="signInSpinner"></div>
+        </button>
+      </form>
+
+      <div class="footer-row">
+        New user? <a id="showRegisterLink">Click here to register</a>
       </div>
-
-      <div class="forgot-row">
-        <a href="#" class="forgot-link">Forgot password?</a>
-      </div>
-
-      <button type="submit" class="btn-signin" id="signInBtn">
-        <span id="btnText">Sign In</span>
-        <div class="btn-spinner" id="btnSpinner"></div>
-      </button>
-    </form>
-
-    <div class="register-row">
-      New user? <a href="#">Click here to register</a>
+      <p class="domain-note">Only @micds.org email addresses are accepted</p>
     </div>
-    <p class="domain-note">Only @micds.org email addresses are accepted</p>
+
+    <!-- ══ REGISTER PANEL ════════════════════════════════════════ -->
+    <div id="registerPanel" class="panel hidden">
+      <p class="card-subtitle">Create your student account</p>
+      <div id="registerAlert" class="alert"></div>
+
+      <form id="registerForm" novalidate>
+        <div class="form-group">
+          <label for="regName">Full Name</label>
+          <div class="input-wrapper">
+            <input type="text" id="regName" placeholder="First Last" autocomplete="name" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="regEmail">Email Address</label>
+          <div class="input-wrapper">
+            <input type="email" id="regEmail" placeholder="your.name@micds.org" autocomplete="email" required />
+            <span class="input-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 7 10-7"/>
+              </svg>
+            </span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="regPassword">Password</label>
+          <div class="input-wrapper">
+            <input type="password" id="regPassword" placeholder="Min. 6 characters" autocomplete="new-password" required />
+            <span class="input-icon" id="toggleRegPassword" title="Show/hide password">
+              <svg id="regEyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="regConfirmPassword">Confirm Password</label>
+          <div class="input-wrapper">
+            <input type="password" id="regConfirmPassword" placeholder="Re-enter password" autocomplete="new-password" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="regRole">Account Type</label>
+          <select id="regRole" required>
+            <option value="" disabled selected>Select role</option>
+            <option value="STUDENT">Student</option>
+            <option value="TEACHER">Teacher</option>
+            <option value="ADMIN">Admin</option>
+          </select>
+        </div>
+
+        <!-- Shown only for STUDENT role -->
+        <div id="studentFields">
+          <div class="two-col">
+            <div class="form-group">
+              <label for="regGrade">Grade</label>
+              <select id="regGrade">
+                <option value="" disabled selected>Select</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="7">7</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="regGender">Gender</label>
+              <select id="regGender">
+                <option value="" disabled selected>Select</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" id="registerBtn">
+          <span id="registerText">Create Account</span>
+          <div class="btn-spinner" id="registerSpinner"></div>
+        </button>
+      </form>
+
+      <div class="footer-row">
+        Already have an account? <a id="showLoginLink">Sign in</a>
+      </div>
+      <p class="domain-note">Only @micds.org email addresses are accepted</p>
+    </div>
   </div>
 
   <script>
-    const API_URL = 'http://localhost:8081/api/auth/login';
+    const LOGIN_URL    = 'http://localhost:8081/api/auth/login';
+    const REGISTER_URL = 'http://localhost:8081/api/auth/register';
 
-    const loginForm = document.getElementById('loginForm');
-    const emailInput = document.getElementById('email');
-    const passwordInput = document.getElementById('password');
-    const signInBtn = document.getElementById('signInBtn');
-    const btnText = document.getElementById('btnText');
-    const btnSpinner = document.getElementById('btnSpinner');
-    const alertBox = document.getElementById('alertBox');
-    const togglePassword = document.getElementById('togglePassword');
+    // ── Show/hide student-only fields based on role ───────────────
+    document.getElementById('regRole').addEventListener('change', function () {
+      const studentFields = document.getElementById('studentFields');
+      studentFields.style.display = this.value === 'STUDENT' ? 'block' : 'none';
+      // Clear grade/gender when not needed
+      if (this.value !== 'STUDENT') {
+        document.getElementById('regGrade').value  = '';
+        document.getElementById('regGender').value = '';
+      }
+    });
+    // Hide on initial load
+    document.getElementById('studentFields').style.display = 'none';
 
-    togglePassword.addEventListener('click', () => {
-      const isPassword = passwordInput.type === 'password';
-      passwordInput.type = isPassword ? 'text' : 'password';
-      const eyeIcon = document.getElementById('eyeIcon');
-      if (isPassword) {
-        eyeIcon.innerHTML = `
-          <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.44 18.44 0 015.06-5.94"/>
-          <path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/>
-          <line x1="1" y1="1" x2="23" y2="23"/>
-        `;
-      } else {
-        eyeIcon.innerHTML = `
-          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-          <circle cx="12" cy="12" r="3"/>
-        `;
+    // ── Panel switching ───────────────────────────────────────────
+    const loginPanel    = document.getElementById('loginPanel');
+    const registerPanel = document.getElementById('registerPanel');
+
+    document.getElementById('showRegisterLink').addEventListener('click', (e) => {
+      e.preventDefault();
+      loginPanel.classList.add('hidden');
+      registerPanel.classList.remove('hidden');
+      hideAlert('loginAlert');
+    });
+
+    document.getElementById('showLoginLink').addEventListener('click', (e) => {
+      e.preventDefault();
+      registerPanel.classList.add('hidden');
+      loginPanel.classList.remove('hidden');
+      hideAlert('registerAlert');
+    });
+
+    // ── Alert helpers ─────────────────────────────────────────────
+    function showAlert(id, message, type) {
+      const box = document.getElementById(id);
+      box.textContent = message;
+      box.className = 'alert alert-' + type;
+      box.style.display = 'block';
+    }
+
+    function hideAlert(id) {
+      const box = document.getElementById(id);
+      box.style.display = 'none';
+    }
+
+    // ── Loading helpers ───────────────────────────────────────────
+    function setLoading(btnId, textId, spinnerId, loading) {
+      document.getElementById(btnId).disabled = loading;
+      document.getElementById(textId).style.display  = loading ? 'none'   : 'inline';
+      document.getElementById(spinnerId).style.display = loading ? 'block' : 'none';
+    }
+
+    // ── Redirect after auth ───────────────────────────────────────
+    function handleAuthSuccess(data) {
+      localStorage.setItem('authToken', data.token);
+      localStorage.setItem('userEmail', data.email);
+      localStorage.setItem('userRole',  data.role);
+      localStorage.setItem('userName',  data.name);
+      const v = Date.now();
+      let dest;
+      if      (data.role === 'ADMIN')   dest = `/admin?v=${v}`;
+      else if (data.role === 'TEACHER') dest = `/teacher?v=${v}`;
+      else                              dest = `/student?v=${v}`;
+      window.location.href = dest;
+    }
+
+    // ── Toggle password visibility (login) ────────────────────────
+    document.getElementById('togglePassword').addEventListener('click', () => {
+      const input = document.getElementById('password');
+      const isPass = input.type === 'password';
+      input.type = isPass ? 'text' : 'password';
+      document.getElementById('eyeIcon').innerHTML = isPass
+        ? `<path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.44 18.44 0 015.06-5.94"/>
+           <path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/>
+           <line x1="1" y1="1" x2="23" y2="23"/>`
+        : `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+           <circle cx="12" cy="12" r="3"/>`;
+    });
+
+    // ── Toggle password visibility (register) ─────────────────────
+    document.getElementById('toggleRegPassword').addEventListener('click', () => {
+      const input = document.getElementById('regPassword');
+      const isPass = input.type === 'password';
+      input.type = isPass ? 'text' : 'password';
+      document.getElementById('regEyeIcon').innerHTML = isPass
+        ? `<path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.44 18.44 0 015.06-5.94"/>
+           <path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/>
+           <line x1="1" y1="1" x2="23" y2="23"/>`
+        : `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+           <circle cx="12" cy="12" r="3"/>`;
+    });
+
+    // ── LOGIN ─────────────────────────────────────────────────────
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlert('loginAlert');
+
+      const email    = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      if (!email)    { showAlert('loginAlert', 'Please enter your email address.', 'error'); return; }
+      if (!password) { showAlert('loginAlert', 'Please enter your password.', 'error'); return; }
+
+      setLoading('signInBtn', 'signInText', 'signInSpinner', true);
+      try {
+        const res  = await fetch(LOGIN_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password }),
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showAlert('loginAlert', 'Sign in successful! Redirecting…', 'success');
+          setTimeout(() => handleAuthSuccess(data), 1200);
+        } else {
+          showAlert('loginAlert', data.message || 'Invalid email or password. Please try again.', 'error');
+        }
+      } catch {
+        showAlert('loginAlert', 'Unable to connect to the server. Please try again later.', 'error');
+      } finally {
+        setLoading('signInBtn', 'signInText', 'signInSpinner', false);
       }
     });
 
-    function showAlert(message, type) {
-      alertBox.textContent = message;
-      alertBox.className = 'alert alert-' + type;
-      alertBox.style.display = 'block';
-    }
-
-    function hideAlert() {
-      alertBox.style.display = 'none';
-    }
-
-    function setLoading(loading) {
-      signInBtn.disabled = loading;
-      btnText.style.display = loading ? 'none' : 'inline';
-      btnSpinner.style.display = loading ? 'block' : 'none';
-    }
-
-    loginForm.addEventListener('submit', async (e) => {
+    // ── REGISTER ──────────────────────────────────────────────────
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      hideAlert();
+      hideAlert('registerAlert');
 
-      const email = emailInput.value.trim();
-      const password = passwordInput.value;
+      const name            = document.getElementById('regName').value.trim();
+      const email           = document.getElementById('regEmail').value.trim();
+      const password        = document.getElementById('regPassword').value;
+      const confirmPassword = document.getElementById('regConfirmPassword').value;
+      const role            = document.getElementById('regRole').value;
+      const grade           = document.getElementById('regGrade').value;
+      const gender          = document.getElementById('regGender').value;
 
-      if (!email) {
-        showAlert('Please enter your email address.', 'error');
-        emailInput.focus();
-        return;
+      if (!name)    { showAlert('registerAlert', 'Please enter your full name.', 'error'); return; }
+      if (!email)   { showAlert('registerAlert', 'Please enter your email address.', 'error'); return; }
+      if (!email.toLowerCase().endsWith('@micds.org')) {
+        showAlert('registerAlert', 'Only @micds.org email addresses are accepted.', 'error'); return;
+      }
+      if (!password || password.length < 6) {
+        showAlert('registerAlert', 'Password must be at least 6 characters.', 'error'); return;
+      }
+      if (password !== confirmPassword) {
+        showAlert('registerAlert', 'Passwords do not match.', 'error'); return;
+      }
+      if (!role) { showAlert('registerAlert', 'Please select an account type.', 'error'); return; }
+      if (role === 'STUDENT') {
+        if (!grade)  { showAlert('registerAlert', 'Please select your grade.', 'error'); return; }
+        if (!gender) { showAlert('registerAlert', 'Please select your gender.', 'error'); return; }
       }
 
-      if (!password) {
-        showAlert('Please enter your password.', 'error');
-        passwordInput.focus();
-        return;
+      const payload = { name, email, password, role };
+      if (role === 'STUDENT') {
+        payload.grade  = parseInt(grade);
+        payload.gender = gender;
       }
 
-      setLoading(true);
-
+      setLoading('registerBtn', 'registerText', 'registerSpinner', true);
       try {
-        const response = await fetch(API_URL, {
+        const res  = await fetch(REGISTER_URL, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ email, password }),
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
         });
-
-        const data = await response.json();
-
-        if (response.ok) {
-          localStorage.setItem('authToken', data.token);
-          localStorage.setItem('userEmail', data.email);
-          localStorage.setItem('userRole', data.role);
-          localStorage.setItem('userName', data.name);
-
-          showAlert('Sign in successful! Redirecting…', 'success');
-
-          // Cache-bust: unique timestamp forces browser to fetch fresh index.html
-          // React Router reads pathname only, so ?v=... is safely ignored
-          const v = Date.now();
-          let destination;
-          if (data.role === 'ADMIN')        destination = `/admin?v=${v}`;
-          else if (data.role === 'TEACHER') destination = `/teacher?v=${v}`;
-          else                              destination = `/student?v=${v}`;
-          setTimeout(() => {
-            window.location.href = destination;
-          }, 1200);
+        const data = await res.json();
+        if (res.ok || res.status === 201) {
+          showAlert('registerAlert', 'Account created! Signing you in…', 'success');
+          setTimeout(() => handleAuthSuccess(data), 1200);
         } else {
-          const message = data.message || 'Invalid email or password. Please try again.';
-          showAlert(message, 'error');
+          showAlert('registerAlert', data.message || 'Registration failed. Please try again.', 'error');
         }
-      } catch (err) {
-        showAlert('Unable to connect to the server. Please try again later.', 'error');
+      } catch {
+        showAlert('registerAlert', 'Unable to connect to the server. Please try again later.', 'error');
       } finally {
-        setLoading(false);
+        setLoading('registerBtn', 'registerText', 'registerSpinner', false);
       }
     });
   </script>

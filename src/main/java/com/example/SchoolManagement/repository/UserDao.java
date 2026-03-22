@@ -25,6 +25,13 @@ public class UserDao {
         return results.stream().findFirst();
     }
 
+    public void createUser(String name, String email, String password, String role) {
+        jdbcTemplate.update(
+            "INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?::user_role)",
+            name, email, password, role.toUpperCase()
+        );
+    }
+
     public boolean existsByEmail(String email) {
         String sql = "SELECT COUNT(*) FROM users WHERE email = ?";
         Integer count = jdbcTemplate.queryForObject(sql, Integer.class, email);

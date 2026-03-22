@@ -53,8 +53,8 @@ public class SecurityConfig {
                         })
                 )
                 .authorizeHttpRequests(auth -> auth
-                        // Public API endpoint
-                        .requestMatchers("/api/auth/login").permitAll()
+                        // Public API endpoints
+                        .requestMatchers("/api/auth/login", "/api/auth/register").permitAll()
                         // All /api/** routes require authentication (handled by JWT filter + method security)
                         .requestMatchers("/api/**").authenticated()
                         // All other paths are React SPA routes or static assets — serve freely
