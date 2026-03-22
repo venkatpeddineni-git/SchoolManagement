@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MICDS Assessment – Sign In</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #c0392b;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 44px 40px 36px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 8px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .dot {
+      width: 14px;
+      height: 14px;
+      background-color: #1a3aaf;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 26px;
+      font-weight: 700;
+      color: #b71c1c;
+      letter-spacing: -0.3px;
+    }
+
+    .card-subtitle {
+      font-size: 13.5px;
+      color: #666;
+      margin-bottom: 28px;
+      margin-left: 2px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 6px;
+    }
+
+    .input-wrapper {
+      position: relative;
+    }
+
+    input[type="email"],
+    input[type="password"],
+    input[type="text"] {
+      width: 100%;
+      padding: 11px 40px 11px 14px;
+      border: 1px solid #d0d0d0;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #333;
+      background: #fafafa;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input::placeholder {
+      color: #aaa;
+    }
+
+    input:focus {
+      border-color: #1a3aaf;
+      box-shadow: 0 0 0 3px rgba(26, 58, 175, 0.12);
+      background: #fff;
+    }
+
+    .input-icon {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #bbb;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .forgot-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: -8px;
+      margin-bottom: 22px;
+    }
+
+    .forgot-link {
+      font-size: 13px;
+      color: #c0392b;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .forgot-link:hover {
+      text-decoration: underline;
+    }
+
+    .btn-signin {
+      width: 100%;
+      padding: 13px;
+      background-color: #c0392b;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.2px;
+      transition: background-color 0.2s, transform 0.1s;
+      position: relative;
+    }
+
+    .btn-signin:hover {
+      background-color: #a93226;
+    }
+
+    .btn-signin:active {
+      transform: scale(0.99);
+    }
+
+    .btn-signin:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .btn-spinner {
+      display: none;
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .register-row {
+      text-align: center;
+      font-size: 13px;
+      color: #555;
+      margin-top: 18px;
+    }
+
+    .register-row a {
+      color: #c0392b;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .register-row a:hover {
+      text-decoration: underline;
+    }
+
+    .domain-note {
+      text-align: center;
+      font-size: 11.5px;
+      color: #999;
+      margin-top: 14px;
+    }
+
+    /* Alert banner */
+    .alert {
+      display: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      font-weight: 500;
+    }
+
+    .alert-error {
+      background: #fdecea;
+      color: #c0392b;
+      border: 1px solid #f5c6c2;
+    }
+
+    .alert-success {
+      background: #e8f5e9;
+      color: #2e7d32;
+      border: 1px solid #c8e6c9;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="card-header">
+      <div class="dot"></div>
+      <span class="card-title">MICDS Assessment</span>
+    </div>
+    <p class="card-subtitle">Sign in to access your assessment portal</p>
+
+    <div id="alertBox" class="alert"></div>
+
+    <form id="loginForm" novalidate>
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <div class="input-wrapper">
+          <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="your.name@micds.org"
+            autocomplete="email"
+            required
+          />
+          <span class="input-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="4" width="20" height="16" rx="2"/>
+              <path d="M2 7l10 7 10-7"/>
+            </svg>
+          </span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="input-wrapper">
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+          />
+          <span class="input-icon" id="togglePassword" title="Show/hide password">
+            <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </span>
+        </div>
+      </div>
+
+      <div class="forgot-row">
+        <a href="#" class="forgot-link">Forgot password?</a>
+      </div>
+
+      <button type="submit" class="btn-signin" id="signInBtn">
+        <span id="btnText">Sign In</span>
+        <div class="btn-spinner" id="btnSpinner"></div>
+      </button>
+    </form>
+
+    <div class="register-row">
+      New user? <a href="#">Click here to register</a>
+    </div>
+    <p class="domain-note">Only @micds.org email addresses are accepted</p>
+  </div>
+
+  <script>
+    const API_URL = 'http://localhost:8081/api/auth/login';
+
+    const loginForm = document.getElementById('loginForm');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const signInBtn = document.getElementById('signInBtn');
+    const btnText = document.getElementById('btnText');
+    const btnSpinner = document.getElementById('btnSpinner');
+    const alertBox = document.getElementById('alertBox');
+    const togglePassword = document.getElementById('togglePassword');
+
+    togglePassword.addEventListener('click', () => {
+      const isPassword = passwordInput.type === 'password';
+      passwordInput.type = isPassword ? 'text' : 'password';
+      const eyeIcon = document.getElementById('eyeIcon');
+      if (isPassword) {
+        eyeIcon.innerHTML = `
+          <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.44 18.44 0 015.06-5.94"/>
+          <path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/>
+          <line x1="1" y1="1" x2="23" y2="23"/>
+        `;
+      } else {
+        eyeIcon.innerHTML = `
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+          <circle cx="12" cy="12" r="3"/>
+        `;
+      }
+    });
+
+    function showAlert(message, type) {
+      alertBox.textContent = message;
+      alertBox.className = 'alert alert-' + type;
+      alertBox.style.display = 'block';
+    }
+
+    function hideAlert() {
+      alertBox.style.display = 'none';
+    }
+
+    function setLoading(loading) {
+      signInBtn.disabled = loading;
+      btnText.style.display = loading ? 'none' : 'inline';
+      btnSpinner.style.display = loading ? 'block' : 'none';
+    }
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlert();
+
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!email) {
+        showAlert('Please enter your email address.', 'error');
+        emailInput.focus();
+        return;
+      }
+
+      if (!password) {
+        showAlert('Please enter your password.', 'error');
+        passwordInput.focus();
+        return;
+      }
+
+      setLoading(true);
+
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ email, password }),
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          localStorage.setItem('authToken', data.token);
+          localStorage.setItem('userEmail', data.email);
+          localStorage.setItem('userRole', data.role);
+          localStorage.setItem('userName', data.name);
+
+          showAlert('Sign in successful! Redirecting…', 'success');
+
+          // Cache-bust: unique timestamp forces browser to fetch fresh index.html
+          // React Router reads pathname only, so ?v=... is safely ignored
+          const v = Date.now();
+          let destination;
+          if (data.role === 'ADMIN')        destination = `/admin?v=${v}`;
+          else if (data.role === 'TEACHER') destination = `/teacher?v=${v}`;
+          else                              destination = `/student?v=${v}`;
+          setTimeout(() => {
+            window.location.href = destination;
+          }, 1200);
+        } else {
+          const message = data.message || 'Invalid email or password. Please try again.';
+          showAlert(message, 'error');
+        }
+      } catch (err) {
+        showAlert('Unable to connect to the server. Please try again later.', 'error');
+      } finally {
+        setLoading(false);
+      }
+    });
+  </script>
+</body>
+</html>
