@@ -61,9 +61,9 @@ public class StudentAssessmentService {
     }
 
     public List<StandardAssessmentsDto> getAssessmentsByClass(String email, Long classId) {
-        Long studentId = assessmentDao.findStudentIdByEmail(email)
-            .orElseThrow(() -> new IllegalArgumentException("No student record for: " + email));
-        return assessmentDao.getStudentAssessmentsByClass(studentId, classId);
+        return assessmentDao.findStudentIdByEmail(email)
+            .map(sid -> assessmentDao.getStudentAssessmentsByClass(sid, classId))
+            .orElse(Collections.emptyList());
     }
 
     public AssessmentItemDto upsertScoreByClass(String email, Long classId,

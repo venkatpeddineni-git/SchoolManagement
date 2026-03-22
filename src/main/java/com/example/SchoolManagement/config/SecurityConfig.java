@@ -53,11 +53,19 @@ public class SecurityConfig {
                         })
                 )
                 .authorizeHttpRequests(auth -> auth
-                        // Public API endpoints
+                        // Public endpoints
                         .requestMatchers("/api/auth/login", "/api/auth/register").permitAll()
-                        // All /api/** routes require authentication (handled by JWT filter + method security)
+                        // /status is shared: called by both STUDENT and TEACHER dashboards
+                        .requestMatchers("/api/student/status").hasAnyRole("STUDENT", "TEACHER")
+                        // All other student endpoints are STUDENT-only
+                        .requestMatchers("/api/student/**").hasRole("STUDENT")
+                        // Teacher endpoints
+                        .requestMatchers("/api/teacher/**").hasRole("TEACHER")
+                        // Admin endpoints
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        // Remaining API calls require authentication
                         .requestMatchers("/api/**").authenticated()
-                        // All other paths are React SPA routes or static assets — serve freely
+                        // React SPA routes and static assets — serve freely
                         .anyRequest().permitAll()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
